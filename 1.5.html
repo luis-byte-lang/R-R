@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menú Digital - Burgers R</title>
+  <style>
+    :root {
+      --bg: #121521;
+      --card: #1e2438;
+      --card-inner: #272f48;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #f59e0b;
+      --accent-red: #ef4444;
+      --danger-bg: #7f1d1d;
+      --danger-text: #fecaca;
+      --border: #2e3754;
+      --wa: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 100px;
+    }
+
+    header {
+      background: #0b0d14;
+      padding: 20px 16px;
+      text-align: center;
+      border-bottom: 2px solid var(--accent);
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      color: var(--accent-red);
+      margin-bottom: 4px;
+      letter-spacing: 0.4px;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .barra-busqueda {
+      max-width: 680px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+    }
+
+    .buscador {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      background: var(--card);
+      color: var(--text);
+    }
+
+    .buscador::placeholder {
+      color: #94a3b8;
+    }
+
+    .cajones {
+      max-width: 680px;
+      margin: 16px auto 0;
+      padding: 0 16px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .cajon {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .cajon-header {
+      width: 100%;
+      background: var(--card);
+      border: none;
+      color: var(--text);
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .cajon-titulo-grupo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cajon-header h2 {
+      font-size: 1.1rem;
+      color: var(--accent);
+    }
+
+    .contador {
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--card-inner);
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .icono-estado {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+      width: 24px;
+      text-align: center;
+    }
+
+    .cajon-contenido {
+      display: none;
+      padding: 0 14px 14px;
+      border-top: 1px solid var(--border);
+      background: rgba(11, 13, 20, 0.35);
+    }
+
+    .cajon.abierto .cajon-contenido {
+      display: grid;
+      gap: 10px;
+      padding-top: 12px;
+    }
+
+    .tarjeta {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .tarjeta.agotado {
+      opacity: 0.62;
+    }
+
+    .info h3 {
+      font-size: 0.98rem;
+      color: var(--text);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .info p {
+      font-size: 0.87rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .badge-agotado {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .acciones-tarjeta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      min-width: 84px;
+    }
+
+    .precio {
+      font-weight: 700;
+      font-size: 1.02rem;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .btn-agregar {
+      background: var(--accent);
+      color: #18181b;
+      border: none;
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-agregar:disabled {
+      background: #475569;
+      color: #cbd5e1;
+      cursor: not-allowed;
+    }
+
+    .carrito-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #0b0d14;
+      border-top: 2px solid var(--accent);
+      padding: 12px 16px;
+      z-index: 20;
+      display: none;
+    }
+
+    .carrito-bar.visible {
+      display: block;
+    }
+
+    .carrito-bar-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-ver-pedido {
+      background: var(--wa);
+      color: #052e16;
+      border: none;
+      border-radius: 11px;
+      padding: 10px 16px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 30;
+    }
+
+    .modal-backdrop.abierto {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h2 {
+      font-size: 1.15rem;
+      color: var(--accent);
+    }
+
+    .btn-cerrar {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .item-carrito {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--card-inner);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .controles-cant {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-cant {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .campo {
+      display: grid;
+      gap: 6px;
+    }
+
+    .campo label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .campo input,
+    .campo select,
+    .campo textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-inner);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .total-fila {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--accent);
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-whatsapp {
+      width: 100%;
+      background: var(--wa);
+      color: #052e16;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .sin-resultados {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1 id="nombre-local">Burgers R</h1>
+    <p id="subtitulo-local">Toca una categoría y arma tu pedido por WhatsApp</p>
+  </header>
+
+  <div class="barra-busqueda">
+    <input
+      type="search"
+      id="input-buscar"
+      class="buscador"
+      placeholder="Buscar platillo, ingrediente o bebida..."
+    />
+  </div>
+
+  <main class="cajones" id="contenedor-cajones"></main>
+
+  <div class="carrito-bar" id="carrito-bar">
+    <div class="carrito-bar-inner">
+      <div>
+        <div id="resumen-cantidad" style="font-size:0.85rem; color:var(--muted);">0 productos</div>
+        <div id="resumen-total" style="font-size:1.08rem; font-weight:800; color:var(--accent);">Total: $0</div>
+      </div>
+      <button type="button" class="btn-ver-pedido" onclick="abrirModal()">Ver pedido</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-backdrop" onclick="cerrarModalFondo(event)">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Tu pedido · Burgers R</h2>
+        <button type="button" class="btn-cerrar" onclick="cerrarModal()">✕</button>
+      </div>
+
+      <div id="lista-carrito" style="display:grid; gap:8px;"></div>
+
+      <div class="campo">
+        <label for="tipo-entrega">Tipo de entrega</label>
+        <select id="tipo-entrega" onchange="toggleDireccion()">
+          <option value="Para recoger">Para recoger en el local</option>
+          <option value="A domicilio">A domicilio</option>
+          <option value="En local">Consumir en el local</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="nombre-cliente">Tu nombre</label>
+        <input type="text" id="nombre-cliente" placeholder="Ej. Luis Ramos" />
+      </div>
+
+      <div class="campo" id="campo-direccion" style="display:none;">
+        <label for="direccion-cliente">Dirección de entrega</label>
+        <input type="text" id="direccion-cliente" placeholder="Calle, número, colonia y referencias" />
+      </div>
+
+      <div class="campo">
+        <label for="notas-cliente">Notas adicionales (opcional)</label>
+        <textarea id="notas-cliente" rows="2" placeholder="Sin cebolla, salsa aparte, cambio de $200..."></textarea>
+      </div>
+
+      <div class="total-fila">
+        <span>Total a pagar</span>
+        <span id="modal-total">$0</span>
+      </div>
+
+      <button type="button" class="btn-whatsapp" onclick="enviarPedidoWhatsApp()">
+        Enviar pedido por WhatsApp
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const WHATSAPP_NUMERO = "522712461282"; // México (52) + 2712461282
+    const secciones = ["Hamburguesas", "Hot dogs", "Bebidas"];
+
+    const platillos = [
+      {
+        id: "hamb-doble",
+        nombre: "Hamburguesa Doble Carne",
+        categoria: "Hamburguesas",
+        precio: 65,
+        descripcion: "Doble porción de carne, 3 quesos, tocino, jamón, pepperoni y champiñones",
+        agotado: false
+      },
+      {
+        id: "hamb-especial",
+        nombre: "Hamburguesa Especial",
+        categoria: "Hamburguesas",
+        precio: 55,
+        descripcion: "Jamón, tocino, 3 quesos, pepperoni y champiñones",
+        agotado: false
+      },
+      {
+        id: "hamb-hawaiana",
+        nombre: "Hamburguesa Hawaiana",
+        categoria: "Hamburguesas",
+        precio: 45,
+        descripcion: "3 quesos, piña, tocino y jamón",
+        agotado: false
+      },
+      {
+        id: "hamb-sencilla",
+        nombre: "Hamburguesa sencilla",
+        categoria: "Hamburguesas",
+        precio: 40,
+        descripcion: "Jamón, queso amarillo y tocino",
+        agotado: false
+      },
+      {
+        id: "hd-hawaiano",
+        nombre: "Hot dog Hawaiano",
+        categoria: "Hot dogs",
+        precio: 38,
+        descripcion: "Piña, salchicha con tocino, jamón y queso de hebra",
+        agotado: false
+      },
+      {
+        id: "hd-especial",
+        nombre: "Hot dog especial",
+        categoria: "Hot dogs",
+        precio: 33,
+        descripcion: "Salchicha con tocino, jamón y queso de hebra",
+        agotado: false
+      },
+      {
+        id: "hd-sencillo",
+        nombre: "Hot dog sencillo",
+        categoria: "Hot dogs",
+        precio: 28,
+        descripcion: "Salchicha con tocino",
+        agotado: false
+      },
+      {
+        id: "beb-agua-1l",
+        nombre: "Agua de sabor de 1 litro",
+        categoria: "Bebidas",
+        precio: 30,
+        descripcion: "Agua fresca preparada al día (1 litro)",
+        agotado: false
+      }
+    ];
+
+    const cajonesAbiertos = {
+      "Hamburguesas": true,
+      "Hot dogs": false,
+      "Bebidas": false
+    };
+
+    const carrito = {}; // { [id]: cantidad }
+    let textoBusqueda = "";
+
+    const contCajones = document.getElementById("contenedor-cajones");
+    const inputBuscar = document.getElementById("input-buscar");
+
+    function renderCajones() {
+      const buscado = textoBusqueda.trim().toLowerCase();
+      const hayBusqueda = buscado.length > 0;
+      let totalCoincidencias = 0;
+
+      const html = secciones.map(seccion => {
+        const items = platillos.filter(item => {
+          if (item.categoria !== seccion) return false;
+          if (!hayBusqueda) return true;
+          return (
+            item.nombre.toLowerCase().includes(buscado) ||
+            item.descripcion.toLowerCase().includes(buscado) ||
+            item.categoria.toLowerCase().includes(buscado)
+          );
+        });
+
+        if (hayBusqueda && items.length === 0) return "";
+        totalCoincidencias += items.length;
+
+        const estaAbierto = hayBusqueda ? true : Boolean(cajonesAbiertos[seccion]);
+
+        const itemsHtml = items.map(item => `
+          <article class="tarjeta ${item.agotado ? "agotado" : ""}">
+            <div class="info">
+              <h3>
+                ${item.nombre}
+                ${item.agotado ? `<span class="badge-agotado">Agotado</span>` : ""}
+              </h3>
+              <p>${item.descripcion}</p>
+            </div>
+            <div class="acciones-tarjeta">
+              <div class="precio">$${item.precio}</div>
+              <button
+                type="button"
+                class="btn-agregar"
+                ${item.agotado ? "disabled" : ""}
+                onclick="agregarAlCarrito('${item.id}')"
+              >
+                ${item.agotado ? "Agotado" : "+ Agregar"}
+              </button>
+            </div>
+          </article>
+        `).join("");
+
+        return `
+          <section class="cajon ${estaAbierto ? "abierto" : ""}">
+            <button
+              type="button"
+              class="cajon-header"
+              aria-expanded="${estaAbierto}"
+              onclick="toggleCajon('${seccion}')"
+            >
+              <div class="cajon-titulo-grupo">
+                <h2>${seccion}</h2>
+                <span class="contador">${items.length} ${items.length === 1 ? "opción" : "opciones"}</span>
+              </div>
+              <span class="icono-estado">${estaAbierto ? "−" : "+"}</span>
+            </button>
+            <div class="cajon-contenido">${itemsHtml}</div>
+          </section>
+        `;
+      }).join("");
+
+      contCajones.innerHTML = (hayBusqueda && totalCoincidencias === 0)
+        ? `<p class="sin-resultados">No encontramos platillos ni bebidas con "${textoBusqueda}".</p>`
+        : html;
+    }
+
+    function toggleCajon(seccion) {
+      cajonesAbiertos[seccion] = !cajonesAbiertos[seccion];
+      renderCajones();
+    }
+
+    function agregarAlCarrito(id) {
+      const producto = platillos.find(p => p.id === id);
+      if (!producto || producto.agotado) return;
+      carrito[id] = (carrito[id] || 0) + 1;
+      actualizarCarritoUI();
+    }
+
+    function cambiarCantidad(id, delta) {
+      const nuevaCant = (carrito[id] || 0) + delta;
+      if (nuevaCant <= 0) {
+        delete carrito[id];
+      } else {
+        carrito[id] = nuevaCant;
+      }
+      actualizarCarritoUI();
+      renderListaModal();
+    }
+
+    function calcularResumen() {
+      let cantidad = 0;
+      let total = 0;
+      for (const [id, cant] of Object.entries(carrito)) {
+        const prod = platillos.find(p => p.id === id);
+        if (prod) {
+          cantidad += cant;
+          total += prod.precio * cant;
+        }
+      }
+      return { cantidad, total };
+    }
+
+    function actualizarCarritoUI() {
+      const { cantidad, total } = calcularResumen();
+      const bar = document.getElementById("carrito-bar");
+      document.getElementById("resumen-cantidad").textContent =
+        `${cantidad} ${cantidad === 1 ? "producto" : "productos"}`;
+      document.getElementById("resumen-total").textContent = `Total: $${total}`;
+      document.getElementById("modal-total").textContent = `$${total}`;
+
+      if (cantidad > 0) {
+        bar.classList.add("visible");
+      } else {
+        bar.classList.remove("visible");
+        cerrarModal();
+      }
+    }
+
+    function renderListaModal() {
+      const contenedor = document.getElementById("lista-carrito");
+      const entries = Object.entries(carrito);
+
+      if (entries.length === 0) {
+        contenedor.innerHTML = `<p style="color:var(--muted); text-align:center;">Tu carrito está vacío.</p>`;
+        return;
+      }
+
+      contenedor.innerHTML = entries.map(([id, cant]) => {
+        const prod = platillos.find(p => p.id === id);
+        if (!prod) return "";
+        return `
+          <div class="item-carrito">
+            <div>
+              <div style="font-weight:700; font-size:0.95rem;">${prod.nombre}</div>
+              <div style="font-size:0.83rem; color:var(--muted);">$${prod.precio} c/u · Subtotal: $${prod.precio * cant}</div>
+            </div>
+            <div class="controles-cant">
+              <button type="button" class="btn-cant" onclick="cambiarCantidad('${id}', -1)">−</button>
+              <span style="font-weight:700; min-width:18px; text-align:center;">${cant}</span>
+              <button type="button" class="btn-cant" onclick="cambiarCantidad('${id}', 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function abrirModal() {
+      renderListaModal();
+      document.getElementById("modal-backdrop").classList.add("abierto");
+    }
+
+    function cerrarModal() {
+      document.getElementById("modal-backdrop").classList.remove("abierto");
+    }
+
+    function cerrarModalFondo(e) {
+      if (e.target.id === "modal-backdrop") cerrarModal();
+    }
+
+    function toggleDireccion() {
+      const tipo = document.getElementById("tipo-entrega").value;
+      document.getElementById("campo-direccion").style.display =
+        tipo === "A domicilio" ? "grid" : "none";
+    }
+
+    function enviarPedidoWhatsApp() {
+      const entries = Object.entries(carrito);
+      if (entries.length === 0) return;
+
+      const tipo = document.getElementById("tipo-entrega").value;
+      const nombre = document.getElementById("nombre-cliente").value.trim() || "No especificado";
+      const direccion = document.getElementById("direccion-cliente").value.trim();
+      const notas = document.getElementById("notas-cliente").value.trim();
+
+      if (tipo === "A domicilio" && !direccion) {
+        alert("Por favor escribe tu dirección para entrega a domicilio.");
+        return;
+      }
+
+      const { total } = calcularResumen();
+      const lineas = [
+        "*Nuevo pedido · Burgers R*",
+        `Cliente: ${nombre}`,
+        `Entrega: ${tipo}`
+      ];
+
+      if (tipo === "A domicilio") {
+        lineas.push(`Dirección: ${direccion}`);
+      }
+
+      lineas.push("", "*Detalle:*");
+      entries.forEach(([id, cant]) => {
+        const prod = platillos.find(p => p.id === id);
+        if (prod) {
+          lineas.push(`• ${cant}x ${prod.nombre} ($${prod.precio * cant})`);
+        }
+      });
+
+      lineas.push("", `*Total: $${total}*`);
+      if (notas) {
+        lineas.push(`Notas: ${notas}`);
+      }
+
+      const url = `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(lineas.join("\n"))}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    inputBuscar.addEventListener("input", (e) => {
+      textoBusqueda = e.target.value;
+      renderCajones();
+    });
+
+    renderCajones();
+    actualizarCarritoUI();
+  </script>
+</body>
+</html>
