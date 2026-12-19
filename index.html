@@ -379,6 +379,27 @@
       border: 1px solid var(--border);
       border-radius: 14px;
     }
+    .platillo.agotado {
+  opacity: 0.55;
+  position: relative;
+}
+
+.platillo.agotado button {
+  pointer-events: none;
+  background-color: #888;
+  cursor: not-allowed;
+}
+
+.badge-agotado {
+  display: inline-block;
+  background: #d32f2f;
+  color: #fff;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 2px 8px;
+  border-radius: 6px;
+  margin-left: 6px;
+}
   </style>
 </head>
 <body>
