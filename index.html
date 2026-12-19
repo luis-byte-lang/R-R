@@ -774,5 +774,102 @@
     renderCajones();
     actualizarCarritoUI();
   </script>
+<script>
+
+const CSV_URL = https://docs.google.com/spreadsheets/d/e/2PACX-1vT49EiRNgJ2znJwYPlB8JLd7mBe-RXSXU1KQFxkXNFyMRKIuFsCiPHsdy1QpQW65-pnEeWER9QUdDwZ/pub?gid=0&single=true&output=csv;
+
+
+
+async function actualizarDisponibilidad() {
+
+try {
+
+// Se agrega timestamp para evitar que el navegador guarde una versión vieja en caché
+
+const url = `${CSV_URL}${CSV_URL.includes("?") ? "&" : "?"}t=${Date.now()}`;
+
+const respuesta = await fetch(url);
+
+if (!respuesta.ok) return;
+
+
+
+const texto = await respuesta.text();
+
+// Divide el CSV por filas y omite el encabezado (fila 0)
+
+const filas = texto.trim().split("\n").slice(1);
+
+
+
+const estadoMenu = {};
+
+filas.forEach((fila) => {
+
+const [nombre, agotado] = fila.split(",").map((v) => v.trim().replace(/^"|"$/g, ""));
+
+if (!nombre) return;
+
+estadoMenu[nombre.toLowerCase()] = (agotado || "").toLowerCase() === "si";
+
+});
+
+
+
+// Recorre todas las tarjetas con data-platillo
+
+document.querySelectorAll(".platillo[data-platillo]").forEach((tarjeta) => {
+
+const nombre = tarjeta.getAttribute("data-platillo").trim().toLowerCase();
+
+const estaAgotado = estadoMenu[nombre] === true;
+
+const boton = tarjeta.querySelector("button");
+
+const titulo = tarjeta.querySelector("h3");
+
+
+
+if (estaAgotado) {
+
+tarjeta.classList.add("agotado");
+
+if (boton) boton.textContent = "Agotado";
+
+if (titulo && !titulo.querySelector(".badge-agotado")) {
+
+titulo.insertAdjacentHTML("beforeend", ' <span class="badge-agotado">Agotado</span>');
+
+}
+
+} else {
+
+tarjeta.classList.remove("agotado");
+
+if (boton && boton.textContent === "Agotado") boton.textContent = "Agregar";
+
+const badge = titulo?.querySelector(".badge-agotado");
+
+if (badge) badge.remove();
+
+}
+
+});
+
+} catch (error) {
+
+console.error("No se pudo cargar la disponibilidad:", error);
+
+}
+
+}
+
+
+
+// Se ejecuta al cargar la página
+
+document.addEventListener("DOMContentLoaded", actualizarDisponibilidad);
+
+</script>
 </body>
 </html>
