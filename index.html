@@ -455,7 +455,7 @@
 
   <script>
     const WHATSAPP_NUMERO = "522712461282"; // México (52) + 2712461282
-    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT49EiRNgJ2znJwYPlB8JLd7mBe-RXSXU1KQFxkXNFyMRKIuFsCiPHsdy1QpQW65-pnEeWER9QUdDwZ/pub?output=csv";
+    const API_URL = "https://script.google.com/macros/s/AKfycbyJQP-L_NV_iXB79cFujnkEKBgm5UeY3cYdvCdeLxpZ86q5FjQg-CEwiGTMmugXaVMG/exec";
     const secciones = ["Hamburguesas", "Hot dogs", "Bebidas"];
 
     const platillos = [
@@ -746,21 +746,19 @@
       window.open(url, "_blank", "noopener,noreferrer");
     }
 
-    async function actualizarDisponibilidad() {
+async function actualizarDisponibilidad() {
       try {
-        const url = `${CSV_URL}${CSV_URL.includes("?") ? "&" : "?"}t=${Date.now()}`;
-        const respuesta = await fetch(url);
+        const url = `${API_URL}${API_URL.includes("?") ? "&" : "?"}t=${Date.now()}`;
+        const respuesta = await fetch(url, { cache: "no-store" });
         if (!respuesta.ok) return;
 
-        const texto = await respuesta.text();
-        const filas = texto.trim().split(/\r?\n/).slice(1);
-
+        const lista = await respuesta.json();
         const estadoMenu = {};
-        filas.forEach((fila) => {
-          const [nombre, agotado] = fila.split(",").map((v) => v.trim().replace(/^"|"$/g, ""));
-          if (!nombre) return;
-          const valor = (agotado || "").toLowerCase();
-          estadoMenu[nombre.toLowerCase()] = valor === "si" || valor === "sí";
+
+        lista.forEach((fila) => {
+          const clave = String(fila.nombre || "").trim().toLowerCase();
+          if (!clave) return;
+          estadoMenu[clave] = Boolean(fila.agotado);
         });
 
         let huboCambios = false;
@@ -780,7 +778,7 @@
           actualizarCarritoUI();
         }
       } catch (error) {
-        console.error("No se pudo cargar la disponibilidad:", error);
+        console.error("No se pudo actualizar disponibilidad:", error);
       }
     }
 
@@ -792,6 +790,9 @@
     renderCajones();
     actualizarCarritoUI();
     actualizarDisponibilidad();
+
+    // Refresca cada 15 segundos mientras el menú está abierto
+    setInterval(actualizarDisponibilidad, 15000);
   </script>
 </body>
 </html>
