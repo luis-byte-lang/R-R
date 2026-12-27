@@ -156,6 +156,19 @@
       opacity: 0.62;
     }
 
+    .img-platillo {
+      width: 72px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .info {
+      flex: 1;
+    }
+
     .info h3 {
       font-size: 0.98rem;
       color: var(--text);
@@ -465,6 +478,7 @@
         categoria: "Hamburguesas",
         precio: 65,
         descripcion: "Doble porción de carne, 3 quesos, tocino, jamón, pepperoni y champiñones",
+        imagen: "", // Ej. "img/hamb-doble.jpg"
         agotado: false
       },
       {
@@ -473,6 +487,7 @@
         categoria: "Hamburguesas",
         precio: 55,
         descripcion: "Jamón, tocino, 3 quesos, pepperoni y champiñones",
+        imagen: "", // Ej. "img/hamb-especial.jpg"
         agotado: false
       },
       {
@@ -481,6 +496,7 @@
         categoria: "Hamburguesas",
         precio: 45,
         descripcion: "3 quesos, piña, tocino y jamón",
+        imagen: "", // Ej. "img/hamb-hawaiana.jpg"
         agotado: false
       },
       {
@@ -489,6 +505,7 @@
         categoria: "Hamburguesas",
         precio: 40,
         descripcion: "Jamón, queso amarillo y tocino",
+        imagen: "", // Ej. "img/hamb-sencilla.jpg"
         agotado: false
       },
       {
@@ -497,6 +514,7 @@
         categoria: "Hot dogs",
         precio: 38,
         descripcion: "Piña, salchicha con tocino, jamón y queso de hebra",
+        imagen: "", // Ej. "img/hd-hawaiano.jpg"
         agotado: false
       },
       {
@@ -505,6 +523,7 @@
         categoria: "Hot dogs",
         precio: 33,
         descripcion: "Salchicha con tocino, jamón y queso de hebra",
+        imagen: "", // Ej. "img/hd-especial.jpg"
         agotado: false
       },
       {
@@ -513,6 +532,7 @@
         categoria: "Hot dogs",
         precio: 28,
         descripcion: "Salchicha con tocino",
+        imagen: "", // Ej. "img/hd-sencillo.jpg"
         agotado: false
       },
       {
@@ -521,6 +541,7 @@
         categoria: "Bebidas",
         precio: 30,
         descripcion: "Agua fresca preparada al día (1 litro)",
+        imagen: "", // Ej. "img/agua-1l.jpg"
         agotado: false
       }
     ];
@@ -560,6 +581,7 @@
 
         const itemsHtml = items.map(item => `
           <article class="tarjeta ${item.agotado ? "agotado" : ""}">
+            ${item.imagen ? `<img src="${item.imagen}" alt="${item.nombre}" class="img-platillo" loading="lazy">` : ""}
             <div class="info">
               <h3>
                 ${item.nombre}
@@ -746,7 +768,7 @@
       window.open(url, "_blank", "noopener,noreferrer");
     }
 
-async function actualizarDisponibilidad() {
+    async function actualizarDisponibilidad() {
       try {
         const url = `${API_URL}${API_URL.includes("?") ? "&" : "?"}t=${Date.now()}`;
         const respuesta = await fetch(url, { cache: "no-store" });
