@@ -379,27 +379,6 @@
       border: 1px solid var(--border);
       border-radius: 14px;
     }
-    .platillo.agotado {
-  opacity: 0.55;
-  position: relative;
-}
-
-.platillo.agotado button {
-  pointer-events: none;
-  background-color: #888;
-  cursor: not-allowed;
-}
-
-.badge-agotado {
-  display: inline-block;
-  background: #d32f2f;
-  color: #fff;
-  font-size: 12px;
-  font-weight: bold;
-  padding: 2px 8px;
-  border-radius: 6px;
-  margin-left: 6px;
-}
   </style>
 </head>
 <body>
@@ -476,6 +455,7 @@
 
   <script>
     const WHATSAPP_NUMERO = "522712461282"; // México (52) + 2712461282
+    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT49EiRNgJ2znJwYPlB8JLd7mBe-RXSXU1KQFxkXNFyMRKIuFsCiPHsdy1QpQW65-pnEeWER9QUdDwZ/pub?output=csv";
     const secciones = ["Hamburguesas", "Hot dogs", "Bebidas"];
 
     const platillos = [
@@ -541,7 +521,7 @@
         categoria: "Bebidas",
         precio: 30,
         descripcion: "Agua fresca preparada al día (1 litro)",
-        agotado: true
+        agotado: false
       }
     ];
 
@@ -766,6 +746,44 @@
       window.open(url, "_blank", "noopener,noreferrer");
     }
 
+    async function actualizarDisponibilidad() {
+      try {
+        const url = `${CSV_URL}${CSV_URL.includes("?") ? "&" : "?"}t=${Date.now()}`;
+        const respuesta = await fetch(url);
+        if (!respuesta.ok) return;
+
+        const texto = await respuesta.text();
+        const filas = texto.trim().split(/\r?\n/).slice(1);
+
+        const estadoMenu = {};
+        filas.forEach((fila) => {
+          const [nombre, agotado] = fila.split(",").map((v) => v.trim().replace(/^"|"$/g, ""));
+          if (!nombre) return;
+          const valor = (agotado || "").toLowerCase();
+          estadoMenu[nombre.toLowerCase()] = valor === "si" || valor === "sí";
+        });
+
+        let huboCambios = false;
+        platillos.forEach((item) => {
+          const clave = item.nombre.trim().toLowerCase();
+          if (clave in estadoMenu && item.agotado !== estadoMenu[clave]) {
+            item.agotado = estadoMenu[clave];
+            huboCambios = true;
+            if (item.agotado && carrito[item.id]) {
+              delete carrito[item.id];
+            }
+          }
+        });
+
+        if (huboCambios) {
+          renderCajones();
+          actualizarCarritoUI();
+        }
+      } catch (error) {
+        console.error("No se pudo cargar la disponibilidad:", error);
+      }
+    }
+
     inputBuscar.addEventListener("input", (e) => {
       textoBusqueda = e.target.value;
       renderCajones();
@@ -773,103 +791,7 @@
 
     renderCajones();
     actualizarCarritoUI();
+    actualizarDisponibilidad();
   </script>
-<script>
-
-const CSV_URL = https://docs.google.com/spreadsheets/d/e/2PACX-1vT49EiRNgJ2znJwYPlB8JLd7mBe-RXSXU1KQFxkXNFyMRKIuFsCiPHsdy1QpQW65-pnEeWER9QUdDwZ/pub?gid=0&single=true&output=csv;
-
-
-
-async function actualizarDisponibilidad() {
-
-try {
-
-// Se agrega timestamp para evitar que el navegador guarde una versión vieja en caché
-
-const url = `${CSV_URL}${CSV_URL.includes("?") ? "&" : "?"}t=${Date.now()}`;
-
-const respuesta = await fetch(url);
-
-if (!respuesta.ok) return;
-
-
-
-const texto = await respuesta.text();
-
-// Divide el CSV por filas y omite el encabezado (fila 0)
-
-const filas = texto.trim().split("\n").slice(1);
-
-
-
-const estadoMenu = {};
-
-filas.forEach((fila) => {
-
-const [nombre, agotado] = fila.split(",").map((v) => v.trim().replace(/^"|"$/g, ""));
-
-if (!nombre) return;
-
-estadoMenu[nombre.toLowerCase()] = (agotado || "").toLowerCase() === "si";
-
-});
-
-
-
-// Recorre todas las tarjetas con data-platillo
-
-document.querySelectorAll(".platillo[data-platillo]").forEach((tarjeta) => {
-
-const nombre = tarjeta.getAttribute("data-platillo").trim().toLowerCase();
-
-const estaAgotado = estadoMenu[nombre] === true;
-
-const boton = tarjeta.querySelector("button");
-
-const titulo = tarjeta.querySelector("h3");
-
-
-
-if (estaAgotado) {
-
-tarjeta.classList.add("agotado");
-
-if (boton) boton.textContent = "Agotado";
-
-if (titulo && !titulo.querySelector(".badge-agotado")) {
-
-titulo.insertAdjacentHTML("beforeend", ' <span class="badge-agotado">Agotado</span>');
-
-}
-
-} else {
-
-tarjeta.classList.remove("agotado");
-
-if (boton && boton.textContent === "Agotado") boton.textContent = "Agregar";
-
-const badge = titulo?.querySelector(".badge-agotado");
-
-if (badge) badge.remove();
-
-}
-
-});
-
-} catch (error) {
-
-console.error("No se pudo cargar la disponibilidad:", error);
-
-}
-
-}
-
-
-
-// Se ejecuta al cargar la página
-
-document.addEventListener("DOMContentLoaded", actualizarDisponibilidad);
-
-</script>
 </body>
 </html>
